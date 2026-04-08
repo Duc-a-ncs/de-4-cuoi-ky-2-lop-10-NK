@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Ôn Số 4 - Toán Học</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Times New Roman', Times, serif; font-size: 1.125rem; line-height: 1.6; }
+        .explanation { display: none; margin-top: 15px; padding: 15px; background-color: #f0fdf4; border-left: 4px solid #22c55e; border-radius: 4px; font-size: 1rem;}
+        .math-text { font-family: 'Times New Roman', Times, serif; }
+        input[type="radio"], input[type="text"] { accent-color: #2563eb; }
+        .wrong-bg { background-color: #fee2e2 !important; }
+        .correct-bg { background-color: #dcfce3 !important; }
+    </style>
+</head>
+<body class="bg-gray-100 py-8">
+
+<div class="max-w-4xl mx-auto bg-white p-8 shadow-lg rounded-lg">
+    
+    <h1 class="text-2xl font-bold text-center mb-6">ĐỀ ÔN SỐ 4</h1>
+
+    <!-- PHẦN I -->
+    <div class="mb-8">
+        <h2 class="font-bold mb-4 uppercase">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. <span class="font-normal normal-case">Thí sinh trả lời từ câu 1 đến câu 15. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</span></h2>
+        
+        <div id="part1-container"></div>
+    </div>
+
+    <!-- PHẦN II -->
+    <div class="mb-8">
+        <h2 class="font-bold mb-4 uppercase">PHẦN II. Câu trắc nghiệm đúng sai. <span class="font-normal normal-case">Thí sinh trả lời từ câu 1 đến câu 4. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</span></h2>
+        
+        <div id="part2-container"></div>
+    </div>
+
+    <!-- PHẦN III -->
+    <div class="mb-8">
+        <h2 class="font-bold mb-4 uppercase">PHẦN III. Câu trắc nghiệm trả lời ngắn. <span class="font-normal normal-case">Thí sinh trả lời từ câu 1 đến câu 6.</span></h2>
+        
+        <div id="part3-container"></div>
+    </div>
+
+    <!-- Kết quả & Nút Nộp -->
+    <div class="mt-8 text-center border-t pt-6">
+        <button id="submitBtn" onclick="submitTest()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded text-lg shadow-md transition duration-300">
+            KẾT THÚC
+        </button>
+        <div id="resultBox" class="hidden mt-6 p-6 bg-yellow-50 border-2 border-yellow-400 rounded-lg text-xl font-bold text-gray-800 shadow-inner">
+            <!-- Điểm sẽ hiện ở đây -->
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Dữ liệu Đề bài, Đáp án và Lời giải
+    const db = {
+        part1: [
+            {
+                q: "Có 3 cây bút đỏ khác nhau, 4 cây bút xanh khác nhau trong một hộp bút. Hỏi có bao nhiêu cách lấy ra một cây bút đỏ và 1 cây bút xanh từ hộp bút?",
+                options: ["A. 12.", "B. 7.", "C. 3.", "D. 4."],
+                ans: 0, // Index 0 is A
+                exp: "Áp dụng quy tắc nhân: Lấy 1 bút đỏ có 3 cách, lấy 1 bút xanh có 4 cách. Số cách lấy là $3 \\times 4 = 12$ cách. Chọn A."
+            },
+            {
+                q: "Từ các chữ số 2,3,4,5,6,7 có thể lập được bao nhiêu số tự nhiên gồm 6 chữ số khác nhau?",
+                options: ["A. 720.", "B. 256.", "C. 120.", "D. 24."],
+                ans: 0,
+                exp: "Số các số tự nhiên gồm 6 chữ số khác nhau lập từ 6 chữ số đã cho là hoán vị của 6 phần tử: $P_6 = 6! = 720$ số. Chọn A."
+            },
+            {
+                q: "Sắp xếp 5 bạn học sinh An, Bình, Minh, Dũng, Lệ vào một chiếc ghế dài có 5 chỗ ngồi. Hỏi có bao nhiêu cách sắp xếp sao cho bạn An và bạn Dũng không ngồi cạnh nhau?",
+                options: ["A. 72.", "B. 24.", "C. 12.", "D. 48."],
+                ans: 0,
+                exp: "Tổng số cách xếp 5 bạn vào 5 chỗ là $5! = 120$ cách.<br>Gom An và Dũng thành 1 nhóm, có $2! = 2$ cách xếp nội bộ. Xếp nhóm này cùng 3 bạn còn lại có $4! = 24$ cách. Số cách để An và Dũng ngồi cạnh nhau là $2 \\times 24 = 48$ cách.<br>Số cách để An và Dũng KHÔNG ngồi cạnh nhau là: $120 - 48 = 72$ cách. Chọn A."
+            },
+            {
+                q: "Viết khai triển theo công thức nhị thức Niu-tơn $(x-y)^5$ là:",
+            options: [
+                "A. $x^5 - 5x^4y + 10x^3y^2 - 10x^2y^3 + 5xy^4 - y^5$.",
+                "B. $x^5 - 5x^4y - 10x^3y^2 - 10x^2y^3 - 5xy^4 + y^5$.",
+                "C. $x^5 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^5$.",
+                "D. $x^5 + 5x^4y - 10x^3y^2 + 10x^2y^3 - 5xy^4 + y^5$."
+            ],
+            layout: "grid-cols-1",
+            ans: 0,
+            exp: "Áp dụng công thức khai triển nhị thức Newton: $(x-y)^5 = C_5^0 x^5 - C_5^1 x^4y + C_5^2 x^3y^2 - C_5^3 x^2y^3 + C_5^4 xy^4 - C_5^5 y^5 = x^5 - 5x^4y + 10x^3y^2 - 10x^2y^3 + 5xy^4 - y^5$. Chọn A."
+        },
+        {
+            q: "Gieo ngẫu nhiên một đồng tiền cân đối và đồng chất 5 lần. Tính số phần tử của không gian mẫu.",
+                options: ["A. 32.", "B. 10.", "C. 64.", "D. 16."],
+                ans: 0,
+                exp: "Mỗi lần gieo đồng tiền có 2 khả năng (Sấp hoặc Ngửa). Gieo 5 lần thì số phần tử của không gian mẫu là $n(\\Omega) = 2^5 = 32$. Chọn A."
+            },
+            {
+                q: "Trong một tổ có 6 học sinh nam và 4 học sinh nữ. Chọn ngẫu nhiên 3 bạn trong tổ tham gia đội tình nguyện của trường. Tính xác suất để 3 bạn được chọn toàn là nam.",
+                options: ["A. $\\frac{1}{6}$.", "B. $\\frac{4}{5}$.", "C. $\\frac{1}{5}$.", "D. $\\frac{2}{3}$."],
+                ans: 0,
+                exp: "Số cách chọn 3 bạn bất kỳ từ 10 bạn: $n(\\Omega) = C_{10}^3 = 120$.<br>Gọi A là biến cố \"3 bạn được chọn toàn nam\", số cách chọn là $n(A) = C_6^3 = 20$.<br>Xác suất $P(A) = \\frac{20}{120} = \\frac{1}{6}$. Chọn A."
+            },
+            {
+                q: "Một hộp chứa 35 quả cầu gồm 20 quả cầu đỏ được đánh số từ 1 đến 20 và 15 quả cầu xanh được đánh số từ 1 đến 15. Lấy ngẫu nhiên từ hộp đó 1 quả cầu. Tính xác suất để lấy được quả màu đỏ hoặc ghi số lẻ.",
+                options: ["A. $\\frac{28}{35}$.", "B. $\\frac{5}{7}$.", "C. $\\frac{4}{7}$.", "D. $\\frac{27}{35}$."],
+                ans: 0, // Note: 28/35 = 4/5. Option B is 5/7. A is mathematically correct based on the options format.
+                exp: "Tổng số quả cầu là 35 $\\Rightarrow n(\\Omega) = C_{35}^1 = 35$.<br>Số quả cầu đỏ: 20 quả.<br>Số quả cầu xanh ghi số lẻ (1,3,5,7,9,11,13,15): 8 quả.<br>Số quả cầu màu đỏ HOẶC ghi số lẻ = (Số quả đỏ) + (Số quả xanh lẻ) = $20 + 8 = 28$ quả. (Vì phần giao của 'đỏ' và 'lẻ' đã nằm trọn trong tập hợp 'đỏ').<br>Xác suất $P = \\frac{28}{35}$. Chọn A."
+            },
+            {
+                q: "Trong mặt phẳng tọa độ Oxy, cho đường thẳng $d: x - 2y + 3 = 0$. Vectơ pháp tuyến của đường thẳng $d$ là",
+                options: ["A. $\\vec{n} = (1; -2)$", "B. $\\vec{n} = (2; 1)$", "C. $\\vec{n} = (-2; 3)$", "D. $\\vec{n} = (1; 3)$"],
+                ans: 0,
+                exp: "Đường thẳng có phương trình tổng quát dạng $Ax + By + C = 0$ thì VTPT là $\\vec{n}=(A; B)$. Ở đây $d: x - 2y + 3 = 0$ nên $\\vec{n} = (1; -2)$. Chọn A."
+            },
+            {
+                q: "Vectơ chỉ phương của đường thẳng $d: \\begin{cases} x = 1 - 4t \\\\ y = -2 + 3t \\end{cases}$ là:",
+                options: ["A. $\\vec{u} = (-4; 3)$.", "B. $\\vec{u} = (4; 3)$.", "C. $\\vec{u} = (3; 4)$.", "D. $\\vec{u} = (1; -2)$."],
+                ans: 0,
+                exp: "Đường thẳng dạng tham số $\\begin{cases} x = x_0 + a t \\\\ y = y_0 + b t \\end{cases}$ có VTCP là $\\vec{u} = (a; b)$. Do đó VTCP của $d$ là $\\vec{u} = (-4; 3)$. Chọn A."
+            },
+            {
+                q: "Trong mặt phẳng $Oxy$, đường thẳng $d: x - 2y - 1 = 0$ song song với đường thẳng có phương trình nào sau đây?",
+                options: ["A. $-2x + 4y - 1 = 0$.", "B. $2x - y = 0$.", "C. $-x + 2y + 1 = 0$.", "D. $x + 2y + 1 = 0$."],
+                ans: 0,
+                exp: "Đường thẳng song song với $d: x - 2y - 1 = 0$ sẽ có dạng $x - 2y + c = 0$ ($c \\neq -1$).<br>Xét đáp án A: $-2x + 4y - 1 = 0 \\Leftrightarrow x - 2y + \\frac{1}{2} = 0$. Hệ số tỉ lệ $\\frac{1}{-2} = \\frac{-2}{4} \\neq \\frac{-1}{-1}$, nên hai đường thẳng song song. Chọn A."
+            },
+            {
+                q: "Tìm côsin góc giữa hai đường thẳng $\\Delta_1: 2x + y - 1 = 0$ và $\\Delta_2: \\begin{cases} x = 2 + t \\\\ y = 1 - t \\end{cases}$",
+                options: ["A. $\\frac{3\\sqrt{10}}{10}$.", "B. $\\frac{3}{10}$.", "C. $\\frac{3}{5}$.", "D. $\\frac{\\sqrt{10}}{10}$."],
+                ans: 0,
+                exp: "VTPT của $\\Delta_1$ là $\\vec{n_1} = (2; 1)$.<br>VTCP của $\\Delta_2$ là $\\vec{u_2} = (1; -1) \\Rightarrow$ VTPT của $\\Delta_2$ là $\\vec{n_2} = (1; 1)$.<br>Côsin góc giữa 2 đường thẳng: $\\cos(\\Delta_1, \\Delta_2) = \\frac{|\\vec{n_1} \\cdot \\vec{n_2}|}{|\\vec{n_1}| \\cdot |\\vec{n_2}|} = \\frac{|2 \\cdot 1 + 1 \\cdot 1|}{\\sqrt{2^2+1^2}\\sqrt{1^2+1^2}} = \\frac{3}{\\sqrt{5}\\sqrt{2}} = \\frac{3}{\\sqrt{10}} = \\frac{3\\sqrt{10}}{10}$. Chọn A."
+            },
+            {
+                q: "Khoảng cách từ điểm $A(1; 1)$ đến đường thẳng $5x - 12y - 6 = 0$ là:",
+                options: ["A. 1.", "B. -13.", "C. -1.", "D. 13."],
+                ans: 0,
+                exp: "Công thức tính khoảng cách: $d(A, \\Delta) = \\frac{|5(1) - 12(1) - 6|}{\\sqrt{5^2 + (-12)^2}} = \\frac{|5 - 12 - 6|}{\\sqrt{25 + 144}} = \\frac{|-13|}{13} = 1$. Chọn A."
+            },
+            {
+                q: "Xác định tâm và bán kính của đường tròn $(C): (x + 1)^2 + (y - 2)^2 = 9$.",
+                options: [
+                    "A. Tâm $I(-1; 2)$, bán kính $R=3$.",
+                    "B. Tâm $I(-1; 2)$, bán kính $R=9$.",
+                    "C. Tâm $I(1; -2)$, bán kính $R=3$.",
+                    "D. Tâm $I(1; -2)$, bán kính $R=9$."
+                ],
+                ans: 0,
+                exp: "Đường tròn dạng $(x-a)^2 + (y-b)^2 = R^2$ có tâm $I(a;b)$ và bán kính $R$.<br>Từ pt $(x+1)^2 + (y-2)^2 = 3^2$, suy ra tâm $I(-1; 2)$ và bán kính $R = 3$. Chọn A."
+            },
+            {
+                q: "Đường Elip $\\frac{x^2}{16} + \\frac{y^2}{7} = 1$ có tiêu cự bằng:",
+                options: ["A. 6.", "B. 8.", "C. 9.", "D. $(-2; +\\infty)$."],
+                ans: 0,
+                exp: "Ta có $a^2 = 16, b^2 = 7$. Ta có hệ thức $c^2 = a^2 - b^2 = 16 - 7 = 9 \\Rightarrow c = 3$.<br>Tiêu cự của Elip là $2c = 2 \\times 3 = 6$. Chọn A."
+            },
+            {
+                q: "Cho elip $(E)$ có phương trình $16x^2 + 25y^2 = 400$. Khẳng định nào sai trong các khẳng định sau?",
+                options: [
+                    "A. $(E)$ có tiêu cự bằng 3.",
+                    "B. $(E)$ có trục nhỏ bằng 8.",
+                    "C. $(E)$ có trục lớn bằng 10.",
+                    "D. $(E)$ có các tiêu điểm $F_1(-3;0)$ và $F_2(3;0)$."
+                ],
+                ans: 0,
+                exp: "Chia 2 vế cho 400, ta được PT chính tắc: $\\frac{x^2}{25} + \\frac{y^2}{16} = 1$. Suy ra $a^2=25 \\Rightarrow a=5$, $b^2=16 \\Rightarrow b=4$, $c^2=25-16=9 \\Rightarrow c=3$.<br>Trục lớn $2a=10$. Trục nhỏ $2b=8$. Tiêu điểm $F_1(-3;0), F_2(3;0)$. Tiêu cự $2c=6$.<br>Khẳng định A nói tiêu cự bằng 3 là SAI. Chọn A."
+            }
+        ],
+        part2: [
+            {
+                q: "Có 5 bông hồng, 4 bông trắng (mỗi bông đều khác nhau về hình dáng). Một người cần chọn một bó bông từ số bông này. Các mệnh đề sau đúng hay sai?",
+                statements: [
+                    "a) Số cách chọn 2 bông, trong đó có 1 bông hồng và 1 bông trắng là: 9 cách",
+                    "b) Số cách chọn 4 bông tùy ý là: 126 cách",
+                    "c) Số cách chọn 4 bông, trong đó có 3 bông hồng và 1 bông trắng là: 40 cách",
+                    "d) Số cách chọn 4 bông mà số bông mỗi màu bằng nhau là: 50 cách"
+                ],
+                ans: ["S", "Đ", "Đ", "S"],
+                exp: [
+                    "<b>a) Sai:</b> Số cách chọn 1 hồng và 1 trắng là $C_5^1 \\times C_4^1 = 5 \\times 4 = 20$ cách.",
+                    "<b>b) Đúng:</b> Tổng có $5+4=9$ bông. Số cách chọn 4 bông tùy ý là $C_9^4 = 126$ cách.",
+                    "<b>c) Đúng:</b> Chọn 3 hồng và 1 trắng: $C_5^3 \\times C_4^1 = 10 \\times 4 = 40$ cách.",
+                    "<b>d) Sai:</b> Mỗi màu bằng nhau tức là chọn 2 hồng và 2 trắng. Số cách là $C_5^2 \\times C_4^2 = 10 \\times 6 = 60$ cách."
+                ]
+            },
+            {
+                q: "Xét phép thử là gieo một con xúc xắc một lần. Các mệnh đề sau đúng hay sai?",
+                statements: [
+                    "a) Số kết quả xảy ra của không gian mẫu bằng 6",
+                    "b) Số kết quả thuận lợi của biến cố: \"Mặt xuất hiện có số chấm chia hết cho 2\" bằng 3",
+                    "c) Xác suất của biến cố: \"Mặt xuất hiện có số chấm nhỏ hơn 5\" bằng $\\frac{5}{6}$",
+                    "d) Xác suất của biến cố: \"Mặt xuất hiện có số chấm là số lẻ\" bằng $\\frac{1}{2}$"
+                ],
+                ans: ["Đ", "Đ", "S", "Đ"],
+                exp: [
+                    "<b>a) Đúng:</b> Xúc xắc có 6 mặt nên $n(\\Omega) = 6$.",
+                    "<b>b) Đúng:</b> Các mặt chia hết cho 2 là $\{2, 4, 6\}$ gồm 3 kết quả.",
+                    "<b>c) Sai:</b> Các mặt có số chấm nhỏ hơn 5 là $\{1, 2, 3, 4\}$ gồm 4 kết quả. Xác suất là $\\frac{4}{6} = \\frac{2}{3}$.",
+                    "<b>d) Đúng:</b> Các mặt số lẻ là $\{1, 3, 5\}$ gồm 3 kết quả. Xác suất là $\\frac{3}{6} = \\frac{1}{2}$."
+                ]
+            },
+            {
+                q: "Cho hai đường thẳng $\\Delta_1: x - y + 2 = 0$ và $\\Delta_2: \\begin{cases} x = 1 + 3t \\\\ y = -2 + t \\end{cases} (t \\in \\mathbb{R})$. Các mệnh đề sau đúng hay sai?",
+                statements: [
+                    "a) Đường thẳng $\\Delta_1$ có vectơ pháp tuyến là $\\vec{n_1} = (1; 1)$",
+                    "b) Đường thẳng $\\Delta_2$ có vectơ pháp tuyến là $\\vec{n_2} = (1; -3)$",
+                    "c) Phương trình tham số của đường thẳng $\\Delta_1$ là $\\begin{cases} x = t \\\\ y = 2 + t \\end{cases} (t \\in \\mathbb{R})$.",
+                    "d) Phương trình tổng quát của đường thẳng $\\Delta_2$ là $x - 3y - 7 = 0$."
+                ],
+                ans: ["S", "Đ", "Đ", "Đ"],
+                exp: [
+                    "<b>a) Sai:</b> VTPT của $\\Delta_1: x - y + 2 = 0$ là $\\vec{n_1} = (1; -1)$.",
+                    "<b>b) Đúng:</b> VTCP của $\\Delta_2$ là $\\vec{u_2} = (3; 1)$, suy ra VTPT là $\\vec{n_2} = (1; -3)$.",
+                    "<b>c) Đúng:</b> Đường thẳng có pt $x - y + 2 = 0$. Đặt $x = t \\Rightarrow y = t + 2$. Trùng khớp với PTTS đã cho.",
+                    "<b>d) Đúng:</b> $\\Delta_2$ đi qua $M(1; -2)$ và có VTPT $\\vec{n_2} = (1; -3)$. PTTQ: $1(x - 1) - 3(y + 2) = 0 \\Leftrightarrow x - 3y - 7 = 0$."
+                ]
+            },
+            {
+                q: "Các mệnh đề sau đúng hay sai?",
+                statements: [
+                    "a) Đường tròn $(C_1): (x - 2)^2 + (y + 3)^2 = 4$ có tâm $I(-2; 3)$",
+                    "b) Đường tròn $(C_1): (x - 2)^2 + (y + 3)^2 = 4$ có bán kính $R = 4$",
+                    "c) Đường tròn $(C_2): x^2 + y^2 - 4x - 6y - 3 = 0$ có tâm $I(2; 3)$",
+                    "d) Đường tròn $(C_2): x^2 + y^2 - 4x - 6y - 3 = 0$ có bán kính $R = 4$"
+                ],
+                ans: ["S", "S", "Đ", "Đ"],
+                exp: [
+                    "<b>a) Sai:</b> Từ PT $(C_1)$ suy ra tâm $I(2; -3)$.",
+                    "<b>b) Sai:</b> Ta có $R^2 = 4 \\Rightarrow R = 2$.",
+                    "<b>c) Đúng:</b> PT dạng $x^2+y^2-2ax-2by+c=0$. Ta có $a = \\frac{-4}{-2} = 2$, $b = \\frac{-6}{-2} = 3$. Tâm $I(2; 3)$.",
+                    "<b>d) Đúng:</b> $R = \\sqrt{a^2 + b^2 - c} = \\sqrt{2^2 + 3^2 - (-3)} = \\sqrt{4 + 9 + 3} = \\sqrt{16} = 4$."
+                ]
+            }
+        ],
+        part3: [
+            {
+                q: "Có bao nhiêu số tự nhiên gồm 4 chữ số đôi một khác nhau và bé hơn 4500.",
+                ans: "1736",
+                exp: "Gọi số cần tìm là $\\overline{abcd}$. Tập hợp số $X=\{0,1,2,3,4,5,6,7,8,9\}$. Do $\\overline{abcd} < 4500$ nên $a \\le 4$.<br><b>TH1:</b> $a \\in \\{1, 2, 3\\}$ (có 3 cách chọn $a$). Chọn $b, c, d$ từ 9 chữ số còn lại và sắp xếp có $A_9^3 = 504$ cách. Có $3 \\times 504 = 1512$ số.<br><b>TH2:</b> $a = 4$. Vì $\\overline{4bcd} < 4500$ nên $b \\in \\{0, 1, 2, 3\\}$ (có 4 cách chọn $b$). Chọn $c, d$ từ 8 số còn lại có $A_8^2 = 56$ cách. Có $1 \\times 4 \\times 56 = 224$ số.<br><b>Tổng cộng:</b> $1512 + 224 = 1736$ số."
+            },
+            {
+                q: "Cho khai triển $(3x^2 - x)^n$, tìm hệ số của $x^{12}$ biết rằng $A_n^2 = 42$.",
+                ans: "5103",
+                exp: "Ta có $A_n^2 = 42 \\Leftrightarrow \\frac{n!}{(n-2)!} = 42 \\Leftrightarrow n(n-1) = 42 \\Rightarrow n=7$ (vì $n \\ge 2$).<br>Khai triển nhị thức: $(3x^2 - x)^7 = \\sum_{k=0}^7 C_7^k (3x^2)^{7-k} (-x)^k = \\sum_{k=0}^7 C_7^k 3^{7-k} (-1)^k x^{14-2k+k} = \\sum_{k=0}^7 C_7^k 3^{7-k} (-1)^k x^{14-k}$.<br>Để có $x^{12}$ thì $14 - k = 12 \\Rightarrow k = 2$.<br>Hệ số cần tìm là $C_7^2 \\times 3^5 \\times (-1)^2 = 21 \\times 243 \\times 1 = 5103$."
+            },
+            {
+                q: "Xếp 9 bạn trong đó gồm 6 bạn nam và 3 bạn nữ thành 1 hàng ngang để chụp hình, mỗi cách xếp chụp một kiểu hình. Lấy ngẫu nhiên 1 bức ảnh, tính xác suất để trong ảnh mỗi bạn nữ đều đứng giữa 2 bạn nam. (làm tròn kết quả đến hàng phần trăm)",
+                ans: "0.12",
+                exp: "Số phần tử không gian mẫu: Xếp 9 bạn ngẫu nhiên có $n(\\Omega) = 9!$.<br>Để mỗi bạn nữ đứng giữa 2 nam, ta xếp 6 bạn nam trước. Số cách xếp 6 nam là $6!$ cách. 6 bạn nam tạo ra 5 khoảng trống ở <b>giữa</b> họ (không tính 2 đầu).<br>Xếp 3 bạn nữ vào 5 khoảng trống này có $A_5^3 = 60$ cách.<br>Số kết quả thuận lợi là $n(A) = 6! \\times 60 = 43200$.<br>Xác suất $P = \\frac{43200}{9!} = \\frac{5}{42} \\approx 0.119...$<br>Làm tròn đến hàng phần trăm kết quả là $0.12$."
+            },
+            {
+                q: "Từ 1 hộp đựng 10 cái thẻ được đánh số từ 1 đến 10, lấy ngẫu nhiên 3 thẻ. Tính xác suất để chọn được 3 thẻ có tổng 3 số ghi trên thẻ không vượt quá 8.",
+                ans: "1/30",
+                exp: "Không gian mẫu: Chọn ngẫu nhiên 3 thẻ từ 10 thẻ là $n(\\Omega) = C_{10}^3 = 120$.<br>Gọi 3 số là $a<b<c$. Điều kiện: $a+b+c \\le 8$. Các bộ 3 số thỏa mãn là:<br>(1, 2, 3) tổng = 6<br>(1, 2, 4) tổng = 7<br>(1, 2, 5) tổng = 8<br>(1, 3, 4) tổng = 8<br>Chỉ có 4 bộ như vậy $\\Rightarrow n(A) = 4$.<br>Xác suất $P = \\frac{4}{120} = \\frac{1}{30}$."
+            },
+            {
+                q: "Cho đường thẳng đi qua điểm $M(2;2)$ và cắt các tia $Ox, Oy$ lần lượt tại $A, B$ sao cho $AB = OA\\sqrt{2}$. Khi đó diện tích tam giác $OAB$ bằng.",
+                ans: "8",
+                exp: "Do $A, B$ thuộc tia $Ox, Oy$ nên $A(a;0), B(0;b)$ với $a,b > 0$. Phương trình đoạn chắn: $\\frac{x}{a} + \\frac{y}{b} = 1$.<br>$M(2;2)$ thuộc đường thẳng nên $\\frac{2}{a} + \\frac{2}{b} = 1$. (1)<br>Tam giác $OAB$ vuông tại $O$, $OA = a, OB = b$. $AB^2 = OA^2 + OB^2 = a^2 + b^2$.<br>Theo đề: $AB = OA\\sqrt{2} \\Rightarrow AB^2 = 2OA^2 \\Rightarrow a^2 + b^2 = 2a^2 \\Rightarrow b^2 = a^2 \\Rightarrow a=b$ (vì a,b>0).<br>Thay $a=b$ vào (1) ta được $\\frac{4}{a} = 1 \\Rightarrow a=4 \\Rightarrow b=4$.<br>Diện tích tam giác $OAB$ là $S = \\frac{1}{2} \\times a \\times b = \\frac{1}{2} \\times 4 \\times 4 = 8$."
+            },
+            {
+                q: "Từ một tấm bìa cứng hình chữ nhật có chiều rộng bằng 12 dm, người ta đóng 2 cây đinh ở vị trí $F_1, F_2$ như hình vẽ rồi dùng 1 vòng dây không giãn có chiều dài 36 dm vòng qua 2 cây đinh. Sau đó dùng bút chì kéo căng sợi dây tạo thành 1 hình tam giác, di chuyển bút để vẽ ra được 1 hình elip tiếp xúc với các cạnh hình chữ nhật ban đầu (tham khảo hình vẽ bên dưới). Hỏi diện tích của tấm bìa là bao nhiêu đề xi mét vuông?<br><div class='text-center my-4'><img src='6III.png' alt='Hình vẽ minh họa Câu 6 Phần 3' class='mx-auto max-w-full h-auto border rounded shadow-sm' style='max-width:300px;'></div>",
+                ans: "240",
+                exp: "Elip nội tiếp hình chữ nhật. Chiều rộng HCN là trục nhỏ của Elip $\\Rightarrow 2b = 12 \\Rightarrow b = 6$. Chiều dài HCN là trục lớn của Elip $2a$.<br>Vòng dây dài 36dm bao gồm khoảng cách $F_1F_2$ và tổng khoảng cách từ điểm bút tới 2 tiêu điểm. Theo định nghĩa Elip, dây có độ dài $MF_1 + MF_2 + F_1F_2 = 2a + 2c = 36$. $\\Rightarrow a + c = 18$ (1).<br>Ta có hệ thức: $a^2 - c^2 = b^2 = 36 \\Leftrightarrow (a-c)(a+c) = 36$. Thay (1) vào, ta được $18(a-c) = 36 \\Rightarrow a - c = 2$ (2).<br>Từ (1) và (2) suy ra $2a = 20 \\Rightarrow a = 10$.<br>Chiều dài của HCN là $2a = 20$ dm.<br>Diện tích tấm bìa HCN là $S = 20 \\times 12 = 240$ $dm^2$."
+            }
+        ]
+    };
+
+    // Khởi tạo HTML cho Đề thi
+    function renderTest() {
+        // Render Phần 1
+        const p1Container = document.getElementById('part1-container');
+        db.part1.forEach((item, index) => {
+            let gridClass = item.layout || "grid-cols-1 sm:grid-cols-2 md:grid-cols-4";
+            let html = `
+                <div class="mb-6 pb-4 border-b" id="p1-qblock-${index}">
+                    <p class="font-bold mb-2">Câu ${index + 1}: <span class="font-normal">${item.q}</span></p>
+                    <div class="grid ${gridClass} gap-4">
+            `;
+            item.options.forEach((opt, oIndex) => {
+                html += `
+                    <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent" id="lbl-p1-${index}-${oIndex}">
+                        <input type="radio" name="p1q${index}" value="${oIndex}" class="w-4 h-4 text-blue-600">
+                        <span>${opt}</span>
+                    </label>
+                `;
+            });
+            html += `</div>
+                     <div id="exp-p1-${index}" class="explanation">${item.exp}</div>
+                </div>`;
+            p1Container.innerHTML += html;
+        });
+
+        // Render Phần 2
+        const p2Container = document.getElementById('part2-container');
+        db.part2.forEach((item, index) => {
+            let html = `
+                <div class="mb-6 pb-4 border-b" id="p2-qblock-${index}">
+                    <p class="font-bold mb-2">Câu ${index + 1}: <span class="font-normal">${item.q}</span></p>
+                    <table class="w-full border-collapse border border-gray-300 mt-2">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="border border-gray-300 p-2 text-left w-3/4">Mệnh đề</th>
+                                <th class="border border-gray-300 p-2 text-center w-16">Đúng</th>
+                                <th class="border border-gray-300 p-2 text-center w-16">Sai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            const letters = ['a', 'b', 'c', 'd'];
+            item.statements.forEach((stmt, sIndex) => {
+                html += `
+                    <tr id="tr-p2-${index}-${sIndex}">
+                        <td class="border border-gray-300 p-2">${stmt}</td>
+                        <td class="border border-gray-300 p-2 text-center">
+                            <input type="radio" name="p2q${index}s${sIndex}" value="Đ" class="w-5 h-5 cursor-pointer">
+                        </td>
+                        <td class="border border-gray-300 p-2 text-center">
+                            <input type="radio" name="p2q${index}s${sIndex}" value="S" class="w-5 h-5 cursor-pointer">
+                        </td>
+                    </tr>
+                `;
+            });
+            html += `   </tbody>
+                    </table>
+                    <div id="exp-p2-${index}" class="explanation">
+                        ${item.exp.join('<br><br>')}
+                    </div>
+                </div>`;
+            p2Container.innerHTML += html;
+        });
+
+        // Render Phần 3
+        const p3Container = document.getElementById('part3-container');
+        db.part3.forEach((item, index) => {
+            let html = `
+                <div class="mb-6 pb-4 border-b" id="p3-qblock-${index}">
+                    <p class="font-bold mb-2">Câu ${index + 1}: <span class="font-normal">${item.q}</span></p>
+                    <div class="mt-2 flex items-center space-x-3">
+                        <label class="font-semibold text-gray-700">Đáp án:</label>
+                        <input type="text" id="p3q${index}" class="border-2 border-gray-400 rounded p-2 focus:outline-none focus:border-blue-500 w-48 text-lg font-bold text-center" placeholder="...">
+                    </div>
+                    <div id="exp-p3-${index}" class="explanation">${item.exp}</div>
+                </div>
+            `;
+            p3Container.innerHTML += html;
+        });
+
+        // Render MathJax sau khi DOM load
+        if(window.MathJax) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    // Chấm điểm và Hiện kết quả
+    function submitTest() {
+        if(!confirm("Bạn có chắc chắn muốn nộp bài?")) return;
+        
+        let totalScore = 0;
+        let maxScore = (15 * 0.5) + (4 * 1) + (6 * 0.5); // Tổng 14.5 điểm theo đề bài yêu cầu
+
+        // Chấm Phần 1
+        db.part1.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="p1q${index}"]:checked`);
+            if (selected) {
+                const userAns = parseInt(selected.value);
+                if (userAns === item.ans) {
+                    totalScore += 0.5;
+                    document.getElementById(`lbl-p1-${index}-${userAns}`).classList.add('correct-bg', 'border-green-500');
+                } else {
+                    document.getElementById(`lbl-p1-${index}-${userAns}`).classList.add('wrong-bg', 'border-red-500');
+                    document.getElementById(`lbl-p1-${index}-${item.ans}`).classList.add('correct-bg', 'border-green-500'); // Show correct
+                }
+            } else {
+                document.getElementById(`lbl-p1-${index}-${item.ans}`).classList.add('correct-bg', 'border-green-500'); // Show correct if blank
+            }
+            // Hiện lời giải
+            document.getElementById(`exp-p1-${index}`).style.display = 'block';
+        });
+
+        // Chấm Phần 2
+        db.part2.forEach((item, index) => {
+            let wrongCount = 0;
+            item.statements.forEach((stmt, sIndex) => {
+                const selected = document.querySelector(`input[name="p2q${index}s${sIndex}"]:checked`);
+                const correctAns = item.ans[sIndex];
+                const trElement = document.getElementById(`tr-p2-${index}-${sIndex}`);
+                
+                if (selected) {
+                    if (selected.value !== correctAns) {
+                        wrongCount++;
+                        trElement.classList.add('wrong-bg');
+                    } else {
+                        trElement.classList.add('correct-bg');
+                    }
+                } else {
+                    wrongCount++; // Không chọn tính là sai ý đó
+                    trElement.classList.add('wrong-bg');
+                }
+            });
+
+            // Tính điểm theo barem
+            if (wrongCount === 0) totalScore += 1.0;
+            else if (wrongCount === 1) totalScore += 0.5;
+            else if (wrongCount === 2) totalScore += 0.25;
+            else if (wrongCount === 3) totalScore += 0.1;
+            // wrongCount == 4 -> 0 điểm
+
+            // Hiện lời giải
+            document.getElementById(`exp-p2-${index}`).style.display = 'block';
+        });
+
+        // Chấm Phần 3
+        db.part3.forEach((item, index) => {
+            const inputEl = document.getElementById(`p3q${index}`);
+            let userAns = inputEl.value.trim().replace(/\s/g, ''); // Xóa khoảng trắng
+            let correctAns = item.ans;
+
+            // Xử lý linh hoạt dấu phẩy/chấm ở đáp án số thập phân (Câu 3: 0.12 hoặc 0,12)
+            if(userAns === "0,12") userAns = "0.12";
+
+            if (userAns === correctAns) {
+                totalScore += 0.5;
+                inputEl.classList.add('correct-bg', 'border-green-500');
+            } else {
+                inputEl.classList.add('wrong-bg', 'border-red-500');
+                // Chèn thêm đáp án đúng hiển thị bên cạnh
+                const correctSpan = document.createElement('span');
+                correctSpan.innerHTML = ` (Đúng: <strong class="text-green-600">${item.ans}</strong>)`;
+                inputEl.parentNode.appendChild(correctSpan);
+            }
+            // Hiện lời giải
+            document.getElementById(`exp-p3-${index}`).style.display = 'block';
+        });
+
+        // Vô hiệu hóa input
+        document.querySelectorAll('input').forEach(input => input.disabled = true);
+        document.getElementById('submitBtn').style.display = 'none';
+
+        // Hiển thị kết quả
+        const resultBox = document.getElementById('resultBox');
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = `Bạn đã hoàn thành bài thi! <br><span class="text-3xl text-red-600 mt-2 block">Điểm của bạn: ${totalScore} / ${maxScore}</span>`;
+        
+        // Cập nhật lại MathJax cho phần lời giải vừa hiện
+        if(window.MathJax) {
+            MathJax.typesetPromise();
+        }
+        
+        // Cuộn lên đầu để xem điểm
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Chạy khi load trang
+    window.onload = renderTest;
+
+</script>
+</body>
+</html>
